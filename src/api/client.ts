@@ -69,6 +69,24 @@ export const authApi = {
 
   logout: (refreshToken: string) =>
     rawFetch<null>('/api/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
+
+  // ── P2-3: Forgot / Reset Password ──────────────────────────────────────
+  forgotPassword: (email: string) =>
+    rawFetch<null>('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+
+  resetPassword: (token: string, newPassword: string) =>
+    rawFetch<null>('/api/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, newPassword }) }),
+
+  // ── P2-2: Phone OTP ────────────────────────────────────────────────────
+  sendOtp: (phone: string) =>
+    rawFetch<null>('/api/auth/otp/send', { method: 'POST', body: JSON.stringify({ phone }) }),
+
+  verifyOtp: (phone: string, otp: string) =>
+    rawFetch<AuthData>('/api/auth/otp/verify', { method: 'POST', body: JSON.stringify({ phone, otp }) }),
+
+  // ── P2-1: OAuth2 Google ────────────────────────────────────────────────
+  oauth2Google: (idToken: string) =>
+    rawFetch<AuthData>('/api/auth/oauth2/google', { method: 'POST', body: JSON.stringify({ idToken }) }),
 };
 
 async function fetchProtected<T>(path: string, options: RequestInit = {}): Promise<T> {
