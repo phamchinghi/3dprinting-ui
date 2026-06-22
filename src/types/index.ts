@@ -1,4 +1,4 @@
-export type AuthProviderType = 'google' | 'facebook' | 'phone' | 'email';
+export type AuthProviderType = 'phone' | 'email';
 
 export interface User {
   id: string;
@@ -23,7 +23,6 @@ export interface Product {
   oldPrice?: number;
   rating: number;
   reviewCount: number;
-  emoji: string;
   badge?: 'new' | 'sale' | 'hot';
   description: string;
   longDescription: string;
@@ -31,6 +30,7 @@ export interface Product {
   dimensions?: string;
   inStock: boolean;
   tags: string[];
+  images: string[];
   videoUrl?: string;
 }
 

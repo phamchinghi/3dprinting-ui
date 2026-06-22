@@ -84,9 +84,6 @@ export const authApi = {
   verifyOtp: (phone: string, otp: string) =>
     rawFetch<AuthData>('/api/auth/otp/verify', { method: 'POST', body: JSON.stringify({ phone, otp }) }),
 
-  // ── P2-1: OAuth2 Google ────────────────────────────────────────────────
-  oauth2Google: (idToken: string) =>
-    rawFetch<AuthData>('/api/auth/oauth2/google', { method: 'POST', body: JSON.stringify({ idToken }) }),
 };
 
 async function fetchProtected<T>(path: string, options: RequestInit = {}): Promise<T> {

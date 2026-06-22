@@ -2,16 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLang } from '@/i18n/LanguageContext';
-import { SocialButton } from '@/components/SocialButton';
 import { PhoneOtpForm } from '@/components/PhoneOtpForm';
+import { useToast } from '@/contexts/ToastContext';
 
 type Mode    = 'login' | 'register';
 type Method  = 'phone' | 'email';
 
 export const AuthPage = () => {
-  const { loginWithSocial, loginWithPhone, loginWithEmail, loading } = useAuth();
+  const { loginWithPhone, loginWithEmail, loading } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+  const toast = useToast();
   const a = t.auth;
 
   const [mode,   setMode]   = useState<Mode>('login');
@@ -21,36 +22,37 @@ export const AuthPage = () => {
   const [email,    setEmail]    = useState('');
   const [password, setPassword] = useState('');
   const [confirm,  setConfirm]  = useState('');
-  const [error,    setError]    = useState('');
 
   const isRegister = mode === 'register';
 
-  const handleSocial = async (provider: 'google' | 'facebook') => {
-    setError('');
-    await loginWithSocial(provider);
-    navigate('/');
-  };
-
   const handlePhoneVerified = async (phone: string, pName?: string) => {
-    await loginWithPhone(phone, pName);
-    navigate('/');
+    try {
+      await loginWithPhone(phone, pName);
+      toast.success(isRegister ? a.registerTitle : a.loginTitle);
+      navigate('/');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+    }
   };
 
   const handleEmailSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
-    if (isRegister && password !== confirm) { setError(a.passwordMismatch); return; }
+    if (isRegister && password !== confirm) {
+      toast.warning(a.passwordMismatch);
+      return;
+    }
     try {
       await loginWithEmail(email, password, isRegister ? name : undefined);
+      toast.success(isRegister ? a.registerTitle : a.loginTitle);
       navigate('/');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
+      toast.error(err instanceof Error ? err.message : 'Đã xảy ra lỗi. Vui lòng thử lại.');
     }
   };
 
   const switchMode = () => {
     setMode((m) => m === 'login' ? 'register' : 'login');
-    setError(''); setName(''); setEmail(''); setPassword(''); setConfirm('');
+    setName(''); setEmail(''); setPassword(''); setConfirm('');
   };
 
   return (
@@ -65,13 +67,6 @@ export const AuthPage = () => {
 
         <h2 className="auth-title">{isRegister ? a.registerTitle : a.loginTitle}</h2>
         <p className="auth-subtitle">{a.loginPrompt}</p>
-
-        <div className="social-buttons">
-          <SocialButton provider="google"   label={a.googleLabel}   onClick={() => handleSocial('google')}   disabled={loading} />
-          <SocialButton provider="facebook" label={a.facebookLabel} onClick={() => handleSocial('facebook')} disabled={loading} />
-        </div>
-
-        <div className="auth-divider"><span>{a.orDivider}</span></div>
 
         <div className="auth-tabs">
           <button className={`auth-tab ${method === 'phone' ? 'active' : ''}`} onClick={() => setMethod('phone')}>
@@ -123,7 +118,6 @@ export const AuthPage = () => {
                 <input type="password" placeholder={a.confirmPasswordPlaceholder} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
               </div>
             )}
-            {error && <p className="auth-error">{error}</p>}
             <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={loading}>
               {loading ? a.processing : isRegister ? a.registerBtn : a.loginBtn}
             </button>

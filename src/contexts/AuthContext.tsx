@@ -2,7 +2,7 @@ import {
   createContext, useContext, useState, useEffect,
   useMemo, useCallback, type ReactNode,
 } from 'react';
-import type { User, AuthProviderType } from '@/types';
+import type { User } from '@/types';
 import {
   authApi, setAccessToken, setRefreshToken,
   getRefreshToken, clearTokens,
@@ -11,7 +11,6 @@ import {
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  loginWithSocial: (provider: 'google' | 'facebook') => Promise<void>;
   loginWithPhone: (phone: string, name?: string) => Promise<void>;
   loginWithEmail: (email: string, password: string, name?: string) => Promise<void>;
   logout: () => void;
@@ -20,26 +19,9 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const USER_KEY = 'tini-user';
 
-const mockUsers: Record<AuthProviderType, (extra?: string) => User> = {
-  google: () => ({
-    id: 'google-' + Date.now(), name: 'Người dùng Google',
-    email: 'user@gmail.com', provider: 'google',
-    avatar: 'https://ui-avatars.com/api/?name=G&background=4285F4&color=fff&size=64',
-  }),
-  facebook: () => ({
-    id: 'fb-' + Date.now(), name: 'Người dùng Facebook',
-    email: 'user@facebook.com', provider: 'facebook',
-    avatar: 'https://ui-avatars.com/api/?name=F&background=1877F2&color=fff&size=64',
-  }),
-  phone: (phone) => ({
-    id: 'phone-' + Date.now(), name: 'Người dùng', phone, provider: 'phone',
-  }),
-  email: (email) => ({
-    id: 'email-' + Date.now(),
-    name: email?.split('@')[0] ?? 'Người dùng',
-    email, provider: 'email',
-  }),
-};
+const mockPhoneUser = (phone?: string): User => ({
+  id: 'phone-' + Date.now(), name: 'Người dùng', phone, provider: 'phone',
+});
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(() => {
@@ -82,17 +64,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loginWithSocial = useCallback(async (provider: 'google' | 'facebook') => {
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 1400));
-    persist(mockUsers[provider]());
-    setLoading(false);
-  }, [persist]);
-
   const loginWithPhone = useCallback(async (phone: string, name?: string) => {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 600));
-    const u = mockUsers.phone(phone);
+    const u = mockPhoneUser(phone);
     if (name) u.name = name;
     persist(u);
     setLoading(false);
@@ -127,8 +102,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [persist]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, loginWithSocial, loginWithPhone, loginWithEmail, logout }),
-    [user, loading, loginWithSocial, loginWithPhone, loginWithEmail, logout],
+    () => ({ user, loading, loginWithPhone, loginWithEmail, logout }),
+    [user, loading, loginWithPhone, loginWithEmail, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
