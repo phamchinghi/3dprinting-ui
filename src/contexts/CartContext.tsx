@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useMemo, useCallback, useEffect, type ReactNode } from 'react';
 import type { CartItem, Product } from '@/types';
+import { useAuth } from './AuthContext';
 
 interface CartContext {
   items: CartItem[];
@@ -13,11 +14,16 @@ interface CartContext {
 
 const CartContext = createContext<CartContext | undefined>(undefined);
 
-const STORAGE_KEY = 'tini-3d-cart';
+const GUEST_STORAGE_KEY = 'tini-3d-cart';
 
-const loadInitial = (): CartItem[] => {
+const getStorageKey = (userId?: string): string => {
+  return userId ? `tini-3d-cart-${userId}` : GUEST_STORAGE_KEY;
+};
+
+const loadInitial = (userId?: string): CartItem[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const key = getStorageKey(userId);
+    const raw = localStorage.getItem(key);
     return raw ? (JSON.parse(raw) as CartItem[]) : [];
   } catch {
     return [];
@@ -25,14 +31,55 @@ const loadInitial = (): CartItem[] => {
 };
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [items, setItems] = useState<CartItem[]>(loadInitial);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [items, setItems] = useState<CartItem[]>(() => loadInitial(userId));
 
-  const persist = (next: CartItem[]) => {
+  const persist = (next: CartItem[], currentUserId?: string) => {
     setItems(next);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      const key = getStorageKey(currentUserId ?? userId);
+      localStorage.setItem(key, JSON.stringify(next));
     } catch { /* ignore */ }
   };
+
+  useEffect(() => {
+    if (!userId) {
+      // Logout: switch back to guest cart
+      const guestItems = loadInitial(undefined);
+      setItems(guestItems);
+      return;
+    }
+
+    // Login: merge guest cart into user cart
+    const guestItems = loadInitial(undefined);
+    const userItems = loadInitial(userId);
+
+    if (guestItems.length > 0) {
+      // Merge: add guest items to user cart, avoiding duplicates
+      const merged = [...userItems];
+      for (const guestItem of guestItems) {
+        const existing = merged.find((i) => i.product.id === guestItem.product.id);
+        if (existing) {
+          existing.quantity += guestItem.quantity;
+        } else {
+          merged.push(guestItem);
+        }
+      }
+
+      setItems(merged);
+      try {
+        // Save merged cart to user key
+        const userKey = getStorageKey(userId);
+        localStorage.setItem(userKey, JSON.stringify(merged));
+        // Clear guest cart
+        localStorage.removeItem(GUEST_STORAGE_KEY);
+      } catch { /* ignore */ }
+    } else {
+      // No guest items, just load user cart
+      setItems(userItems);
+    }
+  }, [userId]);
 
   const addItem = useCallback((product: Product, qty = 1) => {
     setItems((prev) => {
@@ -40,30 +87,45 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       const next = existing
         ? prev.map((i) => (i.product.id === product.id ? { ...i, quantity: i.quantity + qty } : i))
         : [...prev, { product, quantity: qty }];
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try {
+        const key = getStorageKey(userId);
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch { /* ignore */ }
       return next;
     });
-  }, []);
+  }, [userId]);
 
   const removeItem = useCallback((productId: string) => {
     setItems((prev) => {
       const next = prev.filter((i) => i.product.id !== productId);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try {
+        const key = getStorageKey(userId);
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch { /* ignore */ }
       return next;
     });
-  }, []);
+  }, [userId]);
 
   const updateQuantity = useCallback((productId: string, qty: number) => {
     setItems((prev) => {
       const next = prev
         .map((i) => (i.product.id === productId ? { ...i, quantity: Math.max(1, qty) } : i))
         .filter((i) => i.quantity > 0);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      try {
+        const key = getStorageKey(userId);
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch { /* ignore */ }
       return next;
     });
-  }, []);
+  }, [userId]);
 
-  const clear = useCallback(() => persist([]), []);
+  const clear = useCallback(() => {
+    setItems([]);
+    try {
+      const key = getStorageKey(userId);
+      localStorage.setItem(key, JSON.stringify([]));
+    } catch { /* ignore */ }
+  }, [userId]);
 
   const value = useMemo<CartContext>(() => {
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);

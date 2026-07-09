@@ -12,6 +12,8 @@ import { BlogDetail } from '@/pages/BlogDetail';
 import { About } from '@/pages/About';
 import { Contact } from '@/pages/Contact';
 import { AuthPage } from '@/pages/AuthPage';
+import { ForgotPassword } from '@/pages/ForgotPassword';
+import { ResetPassword } from '@/pages/ResetPassword';
 import { NotFound } from '@/pages/NotFound';
 
 export default function App() {
@@ -33,6 +35,8 @@ export default function App() {
         <Route path="/blog/:slug" element={<BlogDetail />} />
         <Route path="/about"      element={<About />} />
         <Route path="/contact"    element={<Contact />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password"  element={<ResetPassword />} />
         <Route path="*"           element={<NotFound />} />
       </Route>
     </Routes>

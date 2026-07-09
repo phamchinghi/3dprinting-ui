@@ -6,6 +6,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { orderApi, toLegacyOrder } from '@/api/order';
 import { ApiError } from '@/api/client';
 import { formatPrice } from '@/utils/format';
+import { useToast } from '@/contexts/ToastContext';
 import type { Order } from '@/types';
 
 const StatusBadge = ({ status, label }: { status: Order['status']; label: string }) => {
@@ -22,30 +23,30 @@ export const OrdersPage = () => {
   const { user } = useAuth();
   const { t } = useLang();
 
+  const toast = useToast();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
-    setLoading(true); setError(null);
+    setLoading(true); setLoadFailed(false);
     orderApi.listMine(1, 50)
       .then((res) => {
         if (cancelled) return;
-        // BE trả CANCELLED nhưng FE legacy chỉ có 4 status — filter ra CANCELLED hoặc map sang pending-display.
-        // Tạm thời drop CANCELLED khỏi danh sách user thấy.
         setOrders(res.items
           .filter((o) => o.status !== 'CANCELLED')
           .map(toLegacyOrder));
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Không tải được danh sách đơn');
+        setLoadFailed(true);
+        toast.error(err instanceof ApiError ? err.message : 'Không tải được danh sách đơn');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [user]);
+  }, [user, toast]);
 
   if (!user) return <Navigate to="/auth" replace />;
 
@@ -62,10 +63,10 @@ export const OrdersPage = () => {
               <div className="icon">⏳</div>
               <h2>...</h2>
             </div>
-          ) : error ? (
+          ) : loadFailed ? (
             <div className="empty-state">
               <div className="icon">⚠️</div>
-              <h2>{error}</h2>
+              <h2>{t.orders.empty}</h2>
               <Link to="/shop" className="btn btn-primary">{t.orders.startShopping}</Link>
             </div>
           ) : orders.length === 0 ? (
@@ -90,7 +91,7 @@ export const OrdersPage = () => {
                   <div className="order-items-preview">
                     {order.items.map(({ product, quantity }) => (
                       <div key={product.id} className="order-item-row">
-                        <span className="order-item-emoji">{product.emoji}</span>
+                        <span className="order-item-emoji">📦</span>
                         <span className="order-item-name">{product.name}</span>
                         <span className="order-item-qty">× {quantity}</span>
                         <span className="order-item-price">{formatPrice(product.price * quantity)}</span>
