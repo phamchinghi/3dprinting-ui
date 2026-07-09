@@ -4,6 +4,7 @@ import type { Product } from '@/types';
 import { formatPrice } from '@/utils/format';
 import { useCart } from '@/contexts/CartContext';
 import { useLang } from '@/i18n/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
 
 interface ProductCardProps {
   product: Product;
@@ -14,7 +15,13 @@ const badgeLabel = { new: 'New', sale: 'Sale', hot: 'Hot' } as const;
 export const ProductCard = ({ product }: ProductCardProps) => {
   const { addItem } = useCart();
   const { t } = useLang();
+  const toast = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleAddToCart = () => {
+    addItem(product);
+    toast.success(`${product.name} ${t.common.addToCart}`);
+  };
 
   const handleMouseEnter = () => {
     if (product.videoUrl && videoRef.current) {
@@ -47,7 +54,16 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         {product.videoUrl && (
           <span className="badge-video">▶ Video</span>
         )}
-        <span className="media-emoji" aria-hidden>{product.emoji}</span>
+        {product.images.length > 0 ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="media-image"
+            loading="lazy"
+          />
+        ) : (
+          <span className="media-emoji" aria-hidden>📦</span>
+        )}
         {product.videoUrl && (
           <video
             ref={videoRef}
@@ -72,7 +88,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {formatPrice(product.price)}
         </div>
         <div className="card-actions">
-          <button className="btn btn-primary" onClick={() => addItem(product)}>
+          <button className="btn btn-primary" onClick={handleAddToCart}>
             {t.common.addToCart}
           </button>
           <Link to={`/shop/${product.slug}`} className="btn btn-ghost">

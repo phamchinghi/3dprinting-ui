@@ -5,6 +5,7 @@ import { ProductGrid } from '@/components/ProductGrid';
 import { useLang } from '@/i18n/LanguageContext';
 import { categoryApi, type Category } from '@/api/category';
 import { productApi, toProduct, type ApiProduct, type ProductSort } from '@/api/product';
+import { useToast } from '@/contexts/ToastContext';
 import type { Product } from '@/types';
 
 type SortKey = 'default' | 'price-asc' | 'price-desc' | 'rating';
@@ -44,7 +45,7 @@ export const Shop = () => {
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   // Load category list once for filter sidebar
   useEffect(() => {
@@ -71,7 +72,7 @@ export const Shop = () => {
   // Fetch products whenever filters change
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(null);
+    setLoading(true);
 
     const range = priceRangesData.find((r) => r.id === priceRangeId)!;
 
@@ -95,7 +96,7 @@ export const Shop = () => {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err?.message ?? 'Không tải được danh sách sản phẩm');
+        toast.error(err?.message ?? 'Không tải được danh sách sản phẩm');
         setItems([]); setTotalElements(0); setTotalPages(1);
       })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -181,7 +182,6 @@ export const Shop = () => {
                 </select>
               </div>
 
-              {error && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>⚠️ {error}</div>}
               {loading
                 ? <div className="empty-state"><div className="icon">⏳</div><h3>...</h3></div>
                 : <ProductGrid products={items} />}

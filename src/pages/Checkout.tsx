@@ -7,6 +7,7 @@ import { useLang } from '@/i18n/LanguageContext';
 import { formatPrice } from '@/utils/format';
 import { orderApi, type ApiPaymentMethod } from '@/api/order';
 import { ApiError } from '@/api/client';
+import { useToast } from '@/contexts/ToastContext';
 import type { PaymentMethod } from '@/types';
 
 const PAYMENT_FE_TO_BE: Record<PaymentMethod, ApiPaymentMethod> = {
@@ -21,8 +22,8 @@ export const Checkout = () => {
   const navigate = useNavigate();
   const { t } = useLang();
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [payMethod, setPayMethod] = useState<PaymentMethod>('cod');
+  const toast = useToast();
 
   // Shipping fee — BE compute lại nhưng FE hiển thị preview cùng giá trị (flat 30k)
   const shipping = items.length > 0 ? 30000 : 0;
@@ -47,7 +48,6 @@ export const Checkout = () => {
     const fd = new FormData(e.currentTarget);
 
     setSubmitting(true);
-    setError(null);
     try {
       const created = await orderApi.create({
         items: items.map((ci) => ({ productId: ci.product.id, quantity: ci.quantity })),
@@ -64,10 +64,10 @@ export const Checkout = () => {
         note: ((fd.get('note') as string) || '').trim() || undefined,
       }, user !== null);
       clear();
-      alert(t.checkout.successMsg + ' #' + created.orderNumber);
+      toast.success(`${t.checkout.successMsg} #${created.orderNumber}`);
       navigate('/orders');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Không thể đặt đơn — vui lòng thử lại');
+      toast.error(err instanceof ApiError ? err.message : 'Không thể đặt đơn — vui lòng thử lại');
     } finally {
       setSubmitting(false);
     }
@@ -88,11 +88,6 @@ export const Checkout = () => {
           <form onSubmit={handleSubmit} className="checkout-layout">
             <div>
               <h3>{t.checkout.shippingInfo}</h3>
-              {error && (
-                <div className="alert alert-error" style={{ marginBottom: '1rem', padding: '.75rem 1rem', background: 'rgba(220,38,38,.08)', color: '#dc2626', borderRadius: 6 }}>
-                  ⚠️ {error}
-                </div>
-              )}
               <div className="form-grid">
                 <div className="form-field"><label>{t.checkout.firstName}</label><input name="firstName" required /></div>
                 <div className="form-field"><label>{t.checkout.lastName}</label><input name="lastName" required /></div>
@@ -120,7 +115,7 @@ export const Checkout = () => {
               <h3>{t.checkout.yourOrder}</h3>
               {items.map(({ product, quantity }) => (
                 <div key={product.id} className="summary-row">
-                  <span>{product.emoji} {product.name} × {quantity}</span>
+                  <span>{product.name} × {quantity}</span>
                   <span>{formatPrice(product.price * quantity)}</span>
                 </div>
               ))}

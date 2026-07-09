@@ -14,7 +14,13 @@ export const CartItem = ({ item, onUpdateQuantity, onRemove }: CartItemProps) =>
     <tr>
       <td>
         <div className="cart-item-info">
-          <div className="cart-thumb">{product.emoji}</div>
+          <div className="cart-thumb">
+            {product.images && product.images.length > 0 ? (
+              <img src={product.images[0]} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 6 }} />
+            ) : (
+              <span>📦</span>
+            )}
+          </div>
           <div>
             <Link to={`/shop/${product.slug}`} style={{ fontWeight: 600 }}>
               {product.name}

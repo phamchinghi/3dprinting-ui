@@ -4,25 +4,28 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { blogApi, type ApiBlogPost } from '@/api/blog';
 import { ApiError } from '@/api/client';
 import { useLang } from '@/i18n/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
 
 export const Blog = () => {
   const { t } = useLang();
+  const toast = useToast();
   const [posts, setPosts] = useState<ApiBlogPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(null);
+    setLoading(true); setLoadFailed(false);
     blogApi.list(1, 50)
       .then((res) => { if (!cancelled) setPosts(res.items); })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof ApiError ? err.message : 'Không tải được danh sách bài viết');
+        setLoadFailed(true);
+        toast.error(err instanceof ApiError ? err.message : 'Không tải được danh sách bài viết');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [toast]);
 
   // Ưu tiên publishedAt (BE stamp khi publish), fallback createdAt — locale vi-VN
   const fmtDate = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('vi-VN') : '';
@@ -37,8 +40,8 @@ export const Blog = () => {
         <div className="container">
           {loading ? (
             <div className="empty-state"><div className="icon">⏳</div><h2>...</h2></div>
-          ) : error ? (
-            <div className="empty-state"><div className="icon">⚠️</div><h2>{error}</h2></div>
+          ) : loadFailed ? (
+            <div className="empty-state"><div className="icon">⚠️</div><h2>{t.blog.notFound}</h2></div>
           ) : posts.length === 0 ? (
             <div className="empty-state"><div className="icon">📰</div><h2>{t.blog.notFound}</h2></div>
           ) : (

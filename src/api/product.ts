@@ -12,7 +12,6 @@ export interface ApiProduct {
   categoryNameEn: string;
   price: number;
   oldPrice: number | null;
-  emoji: string;
   badge: 'NEW' | 'HOT' | 'SALE' | null;
   description: string;
   longDescription: string | null;
@@ -21,6 +20,7 @@ export interface ApiProduct {
   inStock: boolean;
   rating: string;        // BigDecimal serialized as string
   reviewCount: number;
+  images: string[];
   videoUrl: string | null;
   isActive: boolean;
   tags: string[];
@@ -81,7 +81,6 @@ export const toProduct = (api: ApiProduct, lang: 'vi' | 'en'): Product => ({
   oldPrice:       api.oldPrice ?? undefined,
   rating:         Number(api.rating),
   reviewCount:    api.reviewCount,
-  emoji:          api.emoji,
   badge:          api.badge ? (api.badge.toLowerCase() as 'new' | 'hot' | 'sale') : undefined,
   description:    api.description,
   longDescription: api.longDescription ?? '',
@@ -89,5 +88,6 @@ export const toProduct = (api: ApiProduct, lang: 'vi' | 'en'): Product => ({
   dimensions:     api.dimensions ?? undefined,
   inStock:        api.inStock,
   tags:           api.tags,
+  images:         api.images ?? [],
   videoUrl:       api.videoUrl ?? undefined,
 });
