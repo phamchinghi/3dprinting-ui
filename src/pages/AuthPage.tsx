@@ -61,7 +61,7 @@ export const AuthPage = () => {
         <Link to="/" className="auth-logo">
           <span className="brand-logo-mark" style={{ width: 44, height: 44, fontSize: '1.1rem' }}>Ti</span>
           <span className="brand-logo-text" style={{ fontSize: '1.5rem', fontFamily: 'var(--font-display)', fontWeight: 800 }}>
-            TiNi<span className="accent"> 3D</span> Store
+            TuNi<span className="accent"> 3D</span> Store
           </span>
         </Link>
 

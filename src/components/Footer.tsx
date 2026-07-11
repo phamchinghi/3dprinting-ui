@@ -47,7 +47,7 @@ export const Footer = () => {
           </div>
         </div>
         <div className="footer-bottom">
-          © {new Date().getFullYear()} TiNi 3D Store. {t.footer.copyright}
+          © {new Date().getFullYear()} TuNi 3D Store. {t.footer.copyright}
         </div>
       </div>
     </footer>

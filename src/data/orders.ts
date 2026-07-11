@@ -1,6 +1,6 @@
 import type { Order, OrderCustomer, PaymentMethod, CartItem } from '@/types';
 
-const STORAGE_KEY = 'tini-orders';
+const STORAGE_KEY = 'tuni-orders';
 
 export const getOrders = (): Order[] => {
   try {

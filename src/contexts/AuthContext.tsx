@@ -17,7 +17,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const USER_KEY = 'tini-user';
+const USER_KEY = 'tuni-user';
 
 const mockPhoneUser = (phone?: string): User => ({
   id: 'phone-' + Date.now(), name: 'Người dùng', phone, provider: 'phone',

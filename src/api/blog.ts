@@ -1,13 +1,13 @@
 import { rawFetch } from './client';
 
-// Mirrors com.tini3d.module.blog.dto.BlogCategoryResponse
+// Mirrors com.tuni3d.module.blog.dto.BlogCategoryResponse
 export interface ApiBlogCategory {
   id: string;
   slug: string;
   name: string;
 }
 
-// Mirrors com.tini3d.module.blog.dto.BlogPostResponse
+// Mirrors com.tuni3d.module.blog.dto.BlogPostResponse
 export interface ApiBlogPost {
   id: string;
   slug: string;
@@ -26,7 +26,7 @@ export interface ApiBlogPost {
   updatedAt: string;
 }
 
-// Mirrors com.tini3d.common.response.PageResponse — items field
+// Mirrors com.tuni3d.common.response.PageResponse — items field
 export interface PageResponse<T> {
   items: T[];
   page: number;

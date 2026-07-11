@@ -14,10 +14,10 @@ interface CartContext {
 
 const CartContext = createContext<CartContext | undefined>(undefined);
 
-const GUEST_STORAGE_KEY = 'tini-3d-cart';
+const GUEST_STORAGE_KEY = 'tuni-3d-cart';
 
 const getStorageKey = (userId?: string): string => {
-  return userId ? `tini-3d-cart-${userId}` : GUEST_STORAGE_KEY;
+  return userId ? `tuni-3d-cart-${userId}` : GUEST_STORAGE_KEY;
 };
 
 const loadInitial = (userId?: string): CartItem[] => {

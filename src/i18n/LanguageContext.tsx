@@ -12,7 +12,7 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'tini-lang';
+const STORAGE_KEY = 'tuni-lang';
 
 const translations: Record<Language, Translations> = { vi, en };
 

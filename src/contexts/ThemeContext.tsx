@@ -9,7 +9,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'tini-theme';
+const STORAGE_KEY = 'tuni-theme';
 
 const applyTheme = (t: Theme) => {
   document.documentElement.setAttribute('data-theme', t);
