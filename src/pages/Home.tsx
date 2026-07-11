@@ -6,8 +6,8 @@ import { categoryApi, type Category } from '@/api/category';
 import { productApi, toProduct } from '@/api/product';
 import type { Product } from '@/types';
 
-const fallbackIcons = ['🎎', '🪴', '🧵', '🛠️'];
-const fallbackSlugs = ['model', 'accessory', 'filament', 'service'];
+const fallbackIcons = ['🎎', '🪴', '🧵'];
+const fallbackSlugs = ['model', 'accessory', 'filament'];
 
 export const Home = () => {
   const { t, lang } = useLang();

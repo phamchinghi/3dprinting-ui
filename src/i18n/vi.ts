@@ -25,10 +25,10 @@ const vi = {
   home: {
     eyebrow: 'Công nghệ in 3D hiện đại',
     heroTitle: ['In 3D chất lượng cao từ ', 'TuNi 3D Store'],
-    heroDesc: 'Mô hình, phụ kiện và vật liệu in 3D cho người đam mê. Nhận in mẫu theo yêu cầu, giao hàng toàn quốc.',
+    heroDesc: 'Mô hình, phụ kiện và vật liệu in 3D. Đặt hàng nhanh, giao hàng toàn quốc.',
     heroCtaPrimary: 'Khám phá sản phẩm',
-    heroCtaSecondary: 'Đặt in theo yêu cầu',
-    stat1Value: '500+', stat1Label: 'Mẫu đã in',
+    heroCtaSecondary: 'Liên hệ tư vấn',
+    stat1Value: '500+', stat1Label: 'Sản phẩm đã bán',
     stat2Value: '98%',  stat2Label: 'Khách hài lòng',
     stat3Value: '24h',  stat3Label: 'Phản hồi nhanh',
     categoriesTitle: 'Danh mục sản phẩm',
@@ -37,13 +37,12 @@ const vi = {
     featuredDesc: 'Những sản phẩm được yêu thích nhất tại TuNi 3D Store.',
     newTitle: 'Mới về',
     newDesc: 'Cập nhật mẫu mới hàng tuần.',
-    ctaBannerTitle: 'Có ý tưởng cần in 3D?',
-    ctaBannerDesc: 'Gửi file STL/OBJ hoặc mô tả ý tưởng — TuNi sẽ tư vấn vật liệu, kích thước và báo giá trong 24h.',
+    ctaBannerTitle: 'Chưa biết chọn mẫu nào?',
+    ctaBannerDesc: 'Nhắn cho TuNi sản phẩm bạn quan tâm — chúng tôi sẽ tư vấn mẫu phù hợp và phản hồi trong 24h.',
     categories: [
       { title: 'Mô hình',  desc: 'Figure, tượng, đồ trưng bày' },
       { title: 'Phụ kiện', desc: 'Chậu, giá đỡ, đồ bàn làm việc' },
       { title: 'Vật liệu', desc: 'PLA, PETG, ABS, Resin' },
-      { title: 'Dịch vụ in', desc: 'In theo yêu cầu từ file STL' },
     ],
   },
   shop: {
@@ -77,7 +76,6 @@ const vi = {
       model: 'Mô hình',
       accessory: 'Phụ kiện',
       filament: 'Vật liệu',
-      service: 'Dịch vụ',
     },
   },
   detail: {
@@ -153,14 +151,14 @@ const vi = {
     valuesDesc: 'Những điều TuNi luôn giữ vững.',
     values: [
       { title: 'Chất lượng cao', desc: 'Sản phẩm in với độ phân giải chi tiết, hoàn thiện kỹ lưỡng.' },
-      { title: 'Nhanh chóng', desc: 'Thời gian in ngắn, giao hàng toàn quốc trong 2-5 ngày.' },
+      { title: 'Nhanh chóng', desc: 'Xử lý đơn hàng ngay khi đặt, giao hàng toàn quốc trong 2-5 ngày.' },
       { title: 'Tư vấn tận tâm', desc: 'Đội ngũ hỗ trợ chọn vật liệu, kích thước phù hợp nhất.' },
     ],
   },
   contact: {
     title: 'Liên hệ',
     infoTitle: 'Thông tin liên hệ',
-    infoDesc: 'Có câu hỏi về sản phẩm hoặc dịch vụ in theo yêu cầu? TuNi luôn sẵn sàng hỗ trợ.',
+    infoDesc: 'Có câu hỏi về sản phẩm hoặc đơn hàng? TuNi luôn sẵn sàng hỗ trợ.',
     address: '123 Nguyễn Văn A, Q.1, TP.HCM',
     phone: '0909 123 456',
     email: 'hello@tini3d.store',
@@ -175,7 +173,7 @@ const vi = {
     successDesc: 'TuNi sẽ phản hồi bạn trong vòng 24h.',
   },
   footer: {
-    desc: 'TuNi 3D Store — sản phẩm và dịch vụ in 3D chất lượng cao, giao hàng toàn quốc.',
+    desc: 'TuNi 3D Store — sản phẩm in 3D chất lượng cao, giao hàng toàn quốc.',
     links: 'Liên kết',
     support: 'Hỗ trợ',
     contact: 'Liên lạc',

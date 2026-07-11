@@ -27,10 +27,10 @@ const en: Translations = {
   home: {
     eyebrow: 'Modern 3D printing technology',
     heroTitle: ['High-quality 3D printing by ', 'TuNi 3D Store'],
-    heroDesc: 'Models, accessories and 3D printing materials for enthusiasts. Custom prints on demand, nationwide delivery.',
+    heroDesc: 'Curated models, accessories and 3D printing materials. Fast ordering, nationwide delivery.',
     heroCtaPrimary: 'Explore products',
-    heroCtaSecondary: 'Request custom print',
-    stat1Value: '500+', stat1Label: 'Prints done',
+    heroCtaSecondary: 'Contact us',
+    stat1Value: '500+', stat1Label: 'Products sold',
     stat2Value: '98%',  stat2Label: 'Happy customers',
     stat3Value: '24h',  stat3Label: 'Fast response',
     categoriesTitle: 'Product categories',
@@ -39,13 +39,12 @@ const en: Translations = {
     featuredDesc: 'The most loved items at TuNi 3D Store.',
     newTitle: 'New arrivals',
     newDesc: 'New models added every week.',
-    ctaBannerTitle: 'Have an idea to print?',
-    ctaBannerDesc: 'Send your STL/OBJ file or describe your idea — TuNi will advise on materials, size and quote within 24h.',
+    ctaBannerTitle: 'Not sure which model to pick?',
+    ctaBannerDesc: 'Tell TuNi which product you like — we will recommend the right model and reply within 24h.',
     categories: [
       { title: 'Models',       desc: 'Figures, statues, display pieces' },
       { title: 'Accessories',  desc: 'Planters, phone stands, desk items' },
       { title: 'Materials',    desc: 'PLA, PETG, ABS, Resin' },
-      { title: 'Print service', desc: 'Custom prints from your STL file' },
     ],
   },
   shop: {
@@ -79,7 +78,6 @@ const en: Translations = {
       model: 'Model',
       accessory: 'Accessory',
       filament: 'Filament',
-      service: 'Service',
     },
   },
   detail: {
@@ -155,14 +153,14 @@ const en: Translations = {
     valuesDesc: 'The principles TuNi always stands by.',
     values: [
       { title: 'High quality',     desc: 'High-resolution prints, meticulously finished.' },
-      { title: 'Fast delivery',    desc: 'Short print times, nationwide delivery in 2-5 days.' },
+      { title: 'Fast delivery',    desc: 'Orders processed right away, nationwide delivery in 2-5 days.' },
       { title: 'Dedicated advice', desc: 'Team support for material and size selection.' },
     ],
   },
   contact: {
     title: 'Contact',
     infoTitle: 'Contact information',
-    infoDesc: 'Have questions about products or custom print services? TuNi is always ready to help.',
+    infoDesc: 'Have questions about products or orders? TuNi is always ready to help.',
     address: '123 Nguyen Van A, Dist. 1, Ho Chi Minh City',
     phone: '0909 123 456',
     email: 'hello@tini3d.store',
@@ -177,7 +175,7 @@ const en: Translations = {
     successDesc: 'TuNi will reply within 24 hours.',
   },
   footer: {
-    desc: 'TuNi 3D Store — high-quality 3D printing products and services, nationwide delivery.',
+    desc: 'TuNi 3D Store — high-quality 3D printed products, nationwide delivery.',
     links: 'Links',
     support: 'Support',
     contact: 'Contact',
