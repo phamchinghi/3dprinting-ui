@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { ProductGrid } from '@/components/ProductGrid';
+import { ProductReviews } from '@/components/ProductReviews';
 import { productApi, toProduct } from '@/api/product';
 import { formatPrice } from '@/utils/format';
 import { useCart } from '@/contexts/CartContext';
@@ -220,6 +221,8 @@ export const ProductDetail = () => {
               )}
             </div>
           </div>
+
+          <ProductReviews slug={product.slug} />
         </div>
       </section>
 
