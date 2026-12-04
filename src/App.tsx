@@ -3,7 +3,6 @@ import { Layout } from '@/components/Layout';
 import { Home } from '@/pages/Home';
 import { Shop } from '@/pages/Shop';
 import { ProductDetail } from '@/pages/ProductDetail';
-import { Cart } from '@/pages/Cart';
 import { Checkout } from '@/pages/Checkout';
 import { OrdersPage } from '@/pages/OrdersPage';
 import { Profile } from '@/pages/Profile';
@@ -14,6 +13,7 @@ import { Contact } from '@/pages/Contact';
 import { AuthPage } from '@/pages/AuthPage';
 import { ForgotPassword } from '@/pages/ForgotPassword';
 import { ResetPassword } from '@/pages/ResetPassword';
+import { VerifyEmail } from '@/pages/VerifyEmail';
 import { NotFound } from '@/pages/NotFound';
 
 export default function App() {
@@ -27,7 +27,6 @@ export default function App() {
         <Route path="/"           element={<Home />} />
         <Route path="/shop"       element={<Shop />} />
         <Route path="/shop/:slug" element={<ProductDetail />} />
-        <Route path="/cart"       element={<Cart />} />
         <Route path="/checkout"   element={<Checkout />} />
         <Route path="/orders"     element={<OrdersPage />} />
         <Route path="/profile"    element={<Profile />} />
@@ -37,6 +36,7 @@ export default function App() {
         <Route path="/contact"    element={<Contact />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password"  element={<ResetPassword />} />
+        <Route path="/verify-email"    element={<VerifyEmail />} />
         <Route path="*"           element={<NotFound />} />
       </Route>
     </Routes>

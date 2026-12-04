@@ -2,9 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { formatPrice } from '@/utils/format';
-import { useCart } from '@/contexts/CartContext';
 import { useLang } from '@/i18n/LanguageContext';
-import { useToast } from '@/contexts/ToastContext';
 
 interface ProductCardProps {
   product: Product;
@@ -13,15 +11,8 @@ interface ProductCardProps {
 const badgeLabel = { new: 'New', sale: 'Sale', hot: 'Hot' } as const;
 
 export const ProductCard = ({ product }: ProductCardProps) => {
-  const { addItem } = useCart();
   const { t } = useLang();
-  const toast = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const handleAddToCart = () => {
-    addItem(product);
-    toast.success(`${product.name} ${t.common.addToCart}`);
-  };
 
   const handleMouseEnter = () => {
     if (product.videoUrl && videoRef.current) {
@@ -88,9 +79,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {formatPrice(product.price)}
         </div>
         <div className="card-actions">
-          <button className="btn btn-primary" onClick={handleAddToCart}>
-            {t.common.addToCart}
-          </button>
           <Link to={`/shop/${product.slug}`} className="btn btn-ghost">
             {t.common.details}
           </Link>

@@ -5,7 +5,6 @@ import { ProductGrid } from '@/components/ProductGrid';
 import { ProductReviews } from '@/components/ProductReviews';
 import { productApi, toProduct } from '@/api/product';
 import { formatPrice } from '@/utils/format';
-import { useCart } from '@/contexts/CartContext';
 import { useLang } from '@/i18n/LanguageContext';
 import type { Product } from '@/types';
 
@@ -15,7 +14,6 @@ type MediaTab = `image:${number}` | 'video' | 'placeholder';
 export const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { addItem } = useCart();
   const { t, lang } = useLang();
   const [qty, setQty] = useState(1);
 
@@ -91,8 +89,7 @@ export const ProductDetail = () => {
   }
 
   const stars = '★'.repeat(Math.round(product.rating)) + '☆'.repeat(5 - Math.round(product.rating));
-  const handleAddToCart = () => addItem(product, qty);
-  const handleBuyNow   = () => { addItem(product, qty); navigate('/cart'); };
+  const handleBuyNow = () => navigate('/checkout', { state: { items: [{ product, quantity: qty }] } });
 
   return (
     <>
@@ -205,10 +202,7 @@ export const ProductDetail = () => {
                   />
                   <button onClick={() => setQty((q) => q + 1)}>+</button>
                 </div>
-                <button className="btn btn-primary btn-lg" onClick={handleAddToCart}>
-                  🛒 {t.common.addToCart}
-                </button>
-                <button className="btn btn-outline btn-lg" onClick={handleBuyNow}>
+                <button className="btn btn-primary btn-lg" onClick={handleBuyNow}>
                   {t.common.buyNow}
                 </button>
               </div>

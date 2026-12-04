@@ -1,14 +1,14 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Breadcrumb } from '@/components/Breadcrumb';
-import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLang } from '@/i18n/LanguageContext';
 import { formatPrice } from '@/utils/format';
 import { orderApi, type ApiPaymentMethod } from '@/api/order';
 import { ApiError } from '@/api/client';
+import { userApi } from '@/api/user';
 import { useToast } from '@/contexts/ToastContext';
-import type { PaymentMethod } from '@/types';
+import type { CartItem, PaymentMethod } from '@/types';
 
 const PAYMENT_FE_TO_BE: Record<PaymentMethod, ApiPaymentMethod> = {
   cod:     'COD',
@@ -16,14 +16,46 @@ const PAYMENT_FE_TO_BE: Record<PaymentMethod, ApiPaymentMethod> = {
   ewallet: 'EWALLET',
 };
 
+interface ShippingPrefill {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+}
+
+// "Phạm Chí Nghị" → firstName (Họ) = "Phạm", lastName (Tên) = "Chí Nghị"
+const splitFullName = (fullName: string): Pick<ShippingPrefill, 'firstName' | 'lastName'> => {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return { firstName: '', lastName: parts[0] ?? '' };
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+};
+
 export const Checkout = () => {
-  const { items, subtotal, clear } = useCart();
+  const location = useLocation();
+  const items = ((location.state as { items?: CartItem[] } | null)?.items) ?? [];
+  const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
   const { user } = useAuth();
   const navigate = useNavigate();
   const { t } = useLang();
   const [submitting, setSubmitting] = useState(false);
   const [payMethod, setPayMethod] = useState<PaymentMethod>('cod');
   const toast = useToast();
+
+  // Đã đăng nhập → tự động điền thông tin user vào form giao hàng.
+  // Ưu tiên profile từ BE (có phone); fallback dữ liệu trong AuthContext nếu API lỗi (vd. tài khoản phone mock).
+  const [prefill, setPrefill] = useState<ShippingPrefill | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    const apply = (name: string, email?: string | null, phone?: string | null) => {
+      if (cancelled) return;
+      setPrefill({ ...splitFullName(name), email: email ?? '', phone: phone ?? '' });
+    };
+    userApi.getMe()
+      .then((p) => apply(p.name, p.email, p.phone))
+      .catch(() => apply(user.name, user.email, user.phone));
+    return () => { cancelled = true; };
+  }, [user]);
 
   // Shipping fee — BE compute lại nhưng FE hiển thị preview cùng giá trị (flat 30k)
   const shipping = items.length > 0 ? 30000 : 0;
@@ -63,7 +95,6 @@ export const Checkout = () => {
         paymentMethod: PAYMENT_FE_TO_BE[payMethod],
         note: ((fd.get('note') as string) || '').trim() || undefined,
       }, user !== null);
-      clear();
       toast.success(`${t.checkout.successMsg} #${created.orderNumber}`);
       navigate('/orders');
     } catch (err) {
@@ -79,7 +110,6 @@ export const Checkout = () => {
         title={t.checkout.title}
         crumbs={[
           { label: t.nav.home, to: '/' },
-          { label: t.cart.title, to: '/cart' },
           { label: t.checkout.title },
         ]}
       />
@@ -88,11 +118,11 @@ export const Checkout = () => {
           <form onSubmit={handleSubmit} className="checkout-layout">
             <div>
               <h3>{t.checkout.shippingInfo}</h3>
-              <div className="form-grid">
-                <div className="form-field"><label>{t.checkout.firstName}</label><input name="firstName" required /></div>
-                <div className="form-field"><label>{t.checkout.lastName}</label><input name="lastName" required /></div>
-                <div className="form-field full"><label>{t.checkout.email}</label><input name="email" type="email" /></div>
-                <div className="form-field full"><label>{t.checkout.phone}</label><input name="phone" type="tel" required /></div>
+              <div className="form-grid" key={prefill ? 'prefilled' : 'blank'}>
+                <div className="form-field"><label>{t.checkout.firstName}</label><input name="firstName" defaultValue={prefill?.firstName} required /></div>
+                <div className="form-field"><label>{t.checkout.lastName}</label><input name="lastName" defaultValue={prefill?.lastName} required /></div>
+                <div className="form-field full"><label>{t.checkout.email}</label><input name="email" type="email" defaultValue={prefill?.email} /></div>
+                <div className="form-field full"><label>{t.checkout.phone}</label><input name="phone" type="tel" defaultValue={prefill?.phone} required /></div>
                 <div className="form-field full">
                   <label>{t.checkout.address}</label>
                   <input name="address" required placeholder={t.checkout.addressPlaceholder} />

@@ -1,14 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
-import { useCart } from '@/contexts/CartContext';
 import { useLang } from '@/i18n/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserMenu } from '@/components/UserMenu';
 
 export const Header = () => {
-  const { itemCount }              = useCart();
   const { lang, t, toggle: toggleLang } = useLang();
   const { theme, toggle: toggleTheme }  = useTheme();
   const { user }                   = useAuth();
@@ -84,11 +82,6 @@ export const Header = () => {
               {t.auth.loginHere}
             </Link>
           )}
-
-          <Link to="/cart" className="cart-badge" aria-label={t.nav.cart}>
-            <span>🛒</span>
-            <span className="count">{itemCount}</span>
-          </Link>
 
           <button
             className="mobile-toggle"
