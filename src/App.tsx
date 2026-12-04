@@ -3,7 +3,7 @@ import { Layout } from '@/components/Layout';
 import { Home } from '@/pages/Home';
 import { Shop } from '@/pages/Shop';
 import { ProductDetail } from '@/pages/ProductDetail';
-import { Checkout } from '@/pages/Checkout';
+import { OrderPage } from '@/pages/OrderPage';
 import { OrdersPage } from '@/pages/OrdersPage';
 import { Profile } from '@/pages/Profile';
 import { Blog } from '@/pages/Blog';
@@ -27,7 +27,7 @@ export default function App() {
         <Route path="/"           element={<Home />} />
         <Route path="/shop"       element={<Shop />} />
         <Route path="/shop/:slug" element={<ProductDetail />} />
-        <Route path="/checkout"   element={<Checkout />} />
+        <Route path="/order"      element={<OrderPage />} />
         <Route path="/orders"     element={<OrdersPage />} />
         <Route path="/profile"    element={<Profile />} />
         <Route path="/blog"       element={<Blog />} />

@@ -89,7 +89,7 @@ export const ProductDetail = () => {
   }
 
   const stars = '★'.repeat(Math.round(product.rating)) + '☆'.repeat(5 - Math.round(product.rating));
-  const handleBuyNow = () => navigate('/checkout', { state: { items: [{ product, quantity: qty }] } });
+  const handleBuyNow = () => navigate('/order', { state: { productId: product.id, quantity: qty } });
 
   return (
     <>
@@ -203,7 +203,7 @@ export const ProductDetail = () => {
                   <button onClick={() => setQty((q) => q + 1)}>+</button>
                 </div>
                 <button className="btn btn-primary btn-lg" onClick={handleBuyNow}>
-                  {t.common.buyNow}
+                  {t.common.orderNow}
                 </button>
               </div>
 

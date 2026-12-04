@@ -30,6 +30,7 @@ export const Header = () => {
   const navItems = [
     { to: '/',        label: t.nav.home,    end: true },
     { to: '/shop',    label: t.nav.shop },
+    { to: '/order',   label: t.common.orderNow },
     { to: '/blog',    label: t.nav.blog },
     { to: '/about',   label: t.nav.about },
     { to: '/contact', label: t.nav.contact },

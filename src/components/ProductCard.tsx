@@ -79,6 +79,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {formatPrice(product.price)}
         </div>
         <div className="card-actions">
+          {product.inStock && (
+            <Link to="/order" state={{ productId: product.id, quantity: 1 }} className="btn btn-primary">
+              {t.common.orderNow}
+            </Link>
+          )}
           <Link to={`/shop/${product.slug}`} className="btn btn-ghost">
             {t.common.details}
           </Link>

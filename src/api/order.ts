@@ -63,7 +63,7 @@ export interface CreateOrderRequest {
     district?: string;
     province: string;
   };
-  paymentMethod: ApiPaymentMethod;
+  paymentMethod?: ApiPaymentMethod;   // optional — BE mặc định COD
   note?: string;
 }
 
